@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão de Questões - DPC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo customizado para garantir que o contêiner se ajuste bem em dispositivos móveis */
+        .question-box {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .question-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+        .option {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .option:hover {
+            background-color: #f3f4f6 !important; /* Tailwind gray-100 */
+        }
+        .correct {
+            background-color: #d1fae5; /* Tailwind green-100 */
+            color: #065f46; /* Tailwind green-800 */
+            border-left: 5px solid #10b981; /* Tailwind green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2; /* Tailwind red-100 */
+            color: #991b1b; /* Tailwind red-800 */
+            border-left: 5px solid #ef4444; /* Tailwind red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 sm:p-8 flex items-start justify-center">
+
+<div class="w-full max-w-2xl bg-white shadow-xl rounded-xl p-6 md:p-10 mt-8">
+    <h1 class="text-3xl font-extrabold text-blue-600 text-center mb-6">📝 Quiz de Revisão</h1>
+    <p class="text-center text-gray-500 mb-8">Responda uma questão por vez. O feedback e a resposta correta aparecerão após sua escolha.</p>
+
+    <div id="quiz-container">
+        <!-- O conteúdo das questões será inserido aqui pelo JavaScript -->
+    </div>
+
+    <div id="controls" class="flex justify-center mt-8">
+        <button id="btnNext" onclick="nextQuestion()" disabled
+            class="px-6 py-3 bg-green-500 text-white font-bold rounded-lg shadow-md hover:bg-green-600 transition disabled:bg-gray-400 disabled:cursor-not-allowed disabled:shadow-none">
+            Próxima Questão &gt;&gt;
+        </button>
+    </div>
+</div>
+
+<script>
+    // Estrutura de dados das questões com a resposta correta
+    const questions = [
+        {
+            q: '1) O que significa "As Built" em projetos de engenharia e arquitetura?',
+            options: [
+                'Desenho inicial do projeto, antes da construção.',
+                'Desenho com todas as alterações feitas durante a execução.',
+                'Desenho do projeto somente após a conclusão da obra.',
+                'Estudo preliminar de viabilidade do projeto.'
+            ],
+            answerIndex: 1, // 'Desenho com todas as alterações feitas durante a execução.'
+        },
+        {
+            q: '2) A planta baixa deve indicar a localização de quadros, interruptores, tomadas, trajetos dos eletrodutos e condutores.',
+            options: ['Verdadeiro', 'Falso'],
+            answerIndex: 0, // Verdadeiro
+        },
+        {
+            // Questão alterada para ser textual, já que a imagem/símbolo não pode ser exibida.
+            q: '3) Em projetos elétricos, a simbologia mais comum para um eletroduto embutido no teto ou na parede é feita com linha:',
+            options: ['Tracejada', 'Contínua'],
+            answerIndex: 0, // Tracejada
+        },
+        {
+            q: '4) Qual o interruptor que permite o controle de uma lâmpada a partir de três ou mais pontos?',
+            options: ['Simples', 'Paralelo', 'Intermediário', 'Nenhum'],
+            answerIndex: 2, // Intermediário (Usa-se em conjunto com dois interruptores paralelos)
+        },
+        {
+            q: '5) O desenvolvimento dos projetos arquitetônico e estrutural ocorre após dos projetos de sistemas prediais?',
+            options: ['Verdadeiro', 'Falso'],
+            answerIndex: 1, // Falso (Geralmente são desenvolvidos antes ou simultaneamente, mas não após)
+        },
+        {
+            q: '6) A compatibilização de projetos envolve revisar todos os projetos para reduzir conflitos e interferências entre eles.',
+            options: ['Verdadeiro', 'Falso'],
+            answerIndex: 0, // Verdadeiro
+        },
+        {
+            q: '7) Ajustes durante as fases de projeto evitam:',
+            options: ['Retrabalho', 'Atrasos', 'Desperdício de materiais', 'Todas as alternativas'],
+            answerIndex: 3, // Todas as alternativas
+        },
+        {
+            q: '8) A compatibilização é o processo de ajustar e alinhar os projetos para garantir que trabalhem de forma integrada.',
+            options: ['Verdadeiro', 'Falso'],
+            answerIndex: 0, // Verdadeiro
+        },
+        {
+            q: '9) A iluminação não deve levar em conta o layout futuro.',
+            options: ['Verdadeiro', 'Falso'],
+            answerIndex: 1, // Falso (Deve levar em conta o layout futuro)
+        },
+        {
+            q: '10) Quando fazemos um projeto luminotécnico devemos levar em consideração:',
+            options: ['Layout', 'Iluminação natural', 'Iluminação artificial', 'Todas as alternativas'],
+            answerIndex: 3, // Todas as alternativas
+        },
+        {
+            q: '11) Um exemplo de interferência física entre projetos pode ser:',
+            options: [
+                'A sobreposição de dutos de ar condicionado com estruturas de paredes.',
+                'O cálculo incorreto de carga elétrica em uma planta.',
+                'A escolha de cores para o acabamento de uma parede.',
+                'A escolha do tipo de material para piso em um cozinha.'
+            ],
+            answerIndex: 0, // A sobreposição de dutos de ar condicionado com estruturas de paredes.
+        },
+        {
+            q: '12) A ABNT NBR 5410:2004 com Versão Corrigida:2008 é:',
+            options: [
+                'Norma para sistemas de ar condicionado.',
+                'Norma para instalações elétricas de baixa tensão.',
+                'Norma para instalações de gás.',
+                'Norma para materiais sustentáveis.'
+            ],
+            answerIndex: 1, // Norma para instalações elétricas de baixa tensão.
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let answered = false;
+    let correctCount = 0; // Novo: Contador de acertos
+    let incorrectCount = 0; // Novo: Contador de erros
+    const quizContainer = document.getElementById('quiz-container');
+    const btnNext = document.getElementById('btnNext');
+
+    // Função para carregar a questão atual
+    function loadQuestion() {
+        if (currentQuestionIndex < questions.length) {
+            const currentQ = questions[currentQuestionIndex];
+            answered = false; // Resetar o estado de resposta
+            
+            // Título/Progresso
+            const progress = `<p class="text-sm text-gray-500 mb-4 text-center">Questão ${currentQuestionIndex + 1} de ${questions.length}</p>`;
+
+            let optionsHtml = '';
+
+            // Renderizar as opções
+            currentQ.options.forEach((option, index) => {
+                optionsHtml += `
+                    <div class="option p-3 mb-2 border border-gray-200 rounded-lg flex items-center bg-white hover:bg-gray-50"
+                         onclick="checkAnswer(${index}, this)">
+                        <input type="radio" name="q${currentQuestionIndex}" id="opt${index}" value="${index}" 
+                               class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" 
+                               style="pointer-events: none;">
+                        <label for="opt${index}" class="ml-3 text-gray-700">${option}</label>
+                    </div>
+                `;
+            });
+
+            quizContainer.innerHTML = `
+                ${progress}
+                <div class="question-box bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-500" data-index="${currentQuestionIndex}">
+                    <p class="text-lg font-semibold text-gray-800 mb-4">${currentQ.q}</p>
+                    <div class="options-group space-y-2">
+                        ${optionsHtml}
+                    </div>
+                    <div class="feedback mt-6 p-4 rounded-lg font-medium hidden" id="feedback${currentQuestionIndex}"></div>
+                </div>
+            `;
+            
+            // Desabilitar botão "Próxima"
+            btnNext.disabled = true;
+            btnNext.classList.add('disabled');
+        } else {
+            // Fim do quiz - Exibe o placar final (Alterado)
+            const totalQuestions = questions.length;
+            quizContainer.innerHTML = `
+                <div class="text-center p-8 bg-blue-50 rounded-xl border-t-4 border-blue-500">
+                    <h2 class="text-3xl font-bold text-blue-700 mb-4">🎉 Revisão Concluída!</h2>
+                    <p class="text-xl text-gray-700 mb-6">Você completou ${totalQuestions} questões.</p>
+                    
+                    <div class="flex justify-center space-x-8 text-left mb-6">
+                        <div class="p-4 bg-green-100 rounded-lg shadow">
+                            <span class="text-4xl font-extrabold text-green-600">${correctCount}</span>
+                            <div class="text-green-800 font-semibold mt-1">Acertos</div>
+                        </div>
+                        <div class="p-4 bg-red-100 rounded-lg shadow">
+                            <span class="text-4xl font-extrabold text-red-600">${incorrectCount}</span>
+                            <div class="text-red-800 font-semibold mt-1">Erros</div>
+                        </div>
+                    </div>
+
+                    <p class="text-md text-gray-500 mt-6">Clique em "Recomeçar Revisão" para tentar novamente e melhorar sua pontuação!</p>
+                </div>
+            `;
+            btnNext.textContent = 'Recomeçar Revisão';
+            btnNext.disabled = false;
+            btnNext.classList.remove('disabled');
+            
+            // Resetar contadores para a próxima rodada
+            correctCount = 0;
+            incorrectCount = 0;
+        }
+    }
+
+    // Função para verificar a resposta (chamada ao clicar na opção)
+    function checkAnswer(selectedIndex, clickedElement) {
+        if (answered) return; // Impedir múltiplos cliques
+        answered = true;
+
+        const currentQ = questions[currentQuestionIndex];
+        const feedbackDiv = document.getElementById(`feedback${currentQuestionIndex}`);
+        const optionsGroup = clickedElement.closest('.options-group');
+        const options = optionsGroup.querySelectorAll('.option');
+
+        // Desabilitar interações futuras
+        optionsGroup.style.pointerEvents = 'none';
+        
+        // Marcar a opção selecionada visualmente
+        const radio = clickedElement.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+
+        // Mostrar feedback e destacar a opção correta
+        if (selectedIndex === currentQ.answerIndex) {
+            correctCount++; // Incrementa contador
+            feedbackDiv.innerHTML = `**Certo!** A resposta correta é: **${currentQ.options[currentQ.answerIndex]}**`;
+            feedbackDiv.className = 'feedback mt-6 p-4 rounded-lg font-medium correct block';
+            clickedElement.classList.add('bg-green-200'); // Destaca a opção correta escolhida
+        } else {
+            incorrectCount++; // Incrementa contador
+            feedbackDiv.innerHTML = `**Errado.** A resposta correta é: **${currentQ.options[currentQ.answerIndex]}**`;
+            feedbackDiv.className = 'feedback mt-6 p-4 rounded-lg font-medium incorrect block';
+            clickedElement.classList.add('bg-red-200'); // Destaca a opção errada escolhida
+
+            // Destacar a opção correta
+            options[currentQ.answerIndex].classList.add('bg-green-200', 'border-green-500', 'font-bold');
+        }
+        
+        feedbackDiv.style.display = 'block';
+        btnNext.disabled = false;
+        btnNext.classList.remove('disabled');
+    }
+
+    // Função para ir para a próxima questão
+    function nextQuestion() {
+        if (currentQuestionIndex < questions.length) {
+            currentQuestionIndex++;
+        } else {
+            // Recomeçar o quiz (se o botão Recomeçar for clicado)
+            currentQuestionIndex = 0;
+            // Os contadores já foram zerados no bloco else de loadQuestion()
+            btnNext.textContent = 'Próxima Questão >>';
+        }
+        loadQuestion();
+    }
+
+    // Iniciar o quiz
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
